@@ -37,12 +37,30 @@ Verify a full release offline instead: `verify_public_release.py` takes a
 downloaded release directory; `verify_anchor_recipe.py` is the §10.2
 outsider-check (needs `eth_utils`, or use the sampler which needs nothing).
 
+**Kit coverage:** the scripts here verify the MCP-server release lane end
+to end. FORUM also publishes A2A-agent records (`/v1/a2a/*`) under the
+same signing/anchoring discipline — the outsider script for that lane is
+a staged follow-on; until it lands, A2A verification follows the recipes
+in `docs/method.md` manually.
+
 ## Live
 
 - API: https://api.forumtrust.ai — machine-first; `llms.txt` at the root
 - Health: [/v1/health](https://api.forumtrust.ai/v1/health) — live record
   count and as-of date (never quoted here: no count or hash without an
-  as-of date, and numbers go stale the moment you paste them)
+  as-of date, and numbers go stale the moment you paste it). It also
+  carries an explicit `freshness` verdict against the published SLO —
+  staleness is a stated condition, never a silent one.
+- A2A lane: `/v1/a2a/cards/{card_id}`, `/v1/a2a/trust/{host}`,
+  `/v1/a2a/identity/{chain}/{agentId}`, `/v1/a2a/drift` — the same
+  signed-record discipline for A2A agents (drift = one card's flag
+  transitions across daily releases; a convenience index over the
+  consecutive signed releases, not independently anchored).
+- Drift: `/v1/drift` + `/v1/drift/classes` — per-window registry change
+  events.
+- Full route list: `endpoints` in
+  [/v1/manifest](https://api.forumtrust.ai/v1/manifest) — the
+  machine-readable, canonical index of every public surface.
 - Anchors: daily `giveFeedback` on agentId 10442, Base Sepolia, tag
   `forum-merkle-anchor` (v0.1) / `forum-a2a-anchor` (v0.2 A2A lane)
 
