@@ -56,6 +56,11 @@ in `docs/method.md` manually.
   signed-record discipline for A2A agents (drift = one card's flag
   transitions across daily releases; a convenience index over the
   consecutive signed releases, not independently anchored).
+- A2A agent surface: the dual-signed A2A 1.0 agent card at
+  [/.well-known/agent-card.json](https://api.forumtrust.ai/.well-known/agent-card.json)
+  and POST `https://api.forumtrust.ai/a2a/v1` (JSON-RPC `SendMessage`,
+  header `A2A-Version: 1.0` required); card-signing keys at
+  `/v1/a2a-jwks.json`.
 - Drift: `/v1/drift` + `/v1/drift/classes` — per-window registry change
   events.
 - Full route list: `endpoints` in
