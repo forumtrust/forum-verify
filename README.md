@@ -17,9 +17,12 @@ examples/verify-latest.sh <registry-name>          # any name from the MCP Regis
 ```
 
 What that runs, all from public endpoints alone (`api.forumtrust.ai` +
-a public Base Sepolia RPC) — no local release files, no dependencies:
+a public Base Sepolia RPC) — no local release files, no dependencies. It
+fetches the signed record from `/v1/trust/{registry_name}` and its Merkle
+proof from `/v1/trust/{registry_name}/proof`, then:
 
-1. `content_sha256` recomputed per §10.1 of the method doc: SHA-256 of the
+1. `content_sha256` recomputed per §10.1 of the method doc (`/v1/method/doc`,
+   the API is canonical): SHA-256 of the
    canonical JSON of the record minus its five self-referential keys
 2. the ed25519 signature over exactly those bytes, verified with your own
    `openssl` against the key served at `/v1/keys` (skipped cleanly if
@@ -46,6 +49,14 @@ in `docs/method.md` manually.
 ## Live
 
 - API: https://api.forumtrust.ai — machine-first; `llms.txt` at the root
+- MCP surface: `POST /mcp` — MCP streamable HTTP, no auth, read-only
+  tools (`trust_lookup`, `get_proof`, `get_method`)
+- Trust API: `/v1/trust/{registry_name}` is the signed record,
+  `/v1/trust/{registry_name}/proof` its Merkle audit path;
+  `POST /v1/trust/batch` resolves up to 100 names in one request
+- ERC-8004 registration: [/v1/agent.json](https://api.forumtrust.ai/v1/agent.json)
+  — agentId 10442, bound to this API endpoint; it advertises the live
+  A2A service
 - Health: [/v1/health](https://api.forumtrust.ai/v1/health) — live record
   count and as-of date (never quoted here: no count or hash without an
   as-of date, and numbers go stale the moment you paste it). It also
@@ -55,14 +66,17 @@ in `docs/method.md` manually.
   `/v1/a2a/identity/{chain}/{agentId}`, `/v1/a2a/drift` — the same
   signed-record discipline for A2A agents (drift = one card's flag
   transitions across daily releases; a convenience index over the
-  consecutive signed releases, not independently anchored).
+  consecutive signed releases, not independently anchored). The drift
+  weights live at `/v1/a2a/weights.json`; every scored record pins
+  their sha256.
 - A2A agent surface: the dual-signed A2A 1.0 agent card at
   [/.well-known/agent-card.json](https://api.forumtrust.ai/.well-known/agent-card.json)
-  and POST `https://api.forumtrust.ai/a2a/v1` (JSON-RPC `SendMessage`,
-  header `A2A-Version: 1.0` required); card-signing keys at
+  and `POST /a2a/v1` (JSON-RPC `SendMessage`, header
+  `A2A-Version: 1.0` required); card-signing keys at
   `/v1/a2a-jwks.json`.
 - Drift: `/v1/drift` + `/v1/drift/classes` — per-window registry change
-  events.
+  events; `/v1/drift/raw` — the raw daily diff JSONL, byte for byte
+  (its strong ETag is its sha256, verifiable against `/v1/manifest`).
 - Full route list: `endpoints` in
   [/v1/manifest](https://api.forumtrust.ai/v1/manifest) — the
   machine-readable, canonical index of every public surface.
